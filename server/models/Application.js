@@ -12,6 +12,13 @@ export const APPLICATION_STATUSES = [
 
 const applicationSchema = new mongoose.Schema(
   {
+    // Optional link to the owning user. Existing records have no userId;
+    // the field is not required, so no data is modified or deleted.
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      index: true,
+    },
     companyName: {
       type: String,
       required: [true, 'Company name is required'],
