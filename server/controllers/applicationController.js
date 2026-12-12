@@ -42,6 +42,7 @@ const pickAllowedFields = (body) => {
 export const createApplication = async (req, res, next) => {
   try {
     const data = pickAllowedFields(req.body);
+    data.userId = req.user._id;
 
     if (!data.companyName || !data.jobTitle || !data.applicationDate) {
       res.status(400);
@@ -62,7 +63,7 @@ export const createApplication = async (req, res, next) => {
 export const getApplications = async (req, res, next) => {
   try {
     const { search, status } = req.query;
-    const filter = {};
+    const filter = { userId: req.user._id };
 
     if (status) {
       if (!APPLICATION_STATUSES.includes(status)) {
@@ -96,7 +97,10 @@ export const getApplicationById = async (req, res, next) => {
   try {
     ensureValidObjectId(req.params.id, res);
 
-    const application = await Application.findById(req.params.id);
+    const application = await Application.findOne({
+      _id: req.params.id,
+      userId: req.user._id,
+    });
     if (!application) {
       res.status(404);
       throw new Error('Application not found');
@@ -122,8 +126,8 @@ export const updateApplication = async (req, res, next) => {
       throw new Error('No valid fields provided for update');
     }
 
-    const application = await Application.findByIdAndUpdate(
-      req.params.id,
+    const application = await Application.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user._id },
       updates,
       { new: true, runValidators: true }
     );
@@ -147,7 +151,10 @@ export const deleteApplication = async (req, res, next) => {
   try {
     ensureValidObjectId(req.params.id, res);
 
-    const application = await Application.findByIdAndDelete(req.params.id);
+    const application = await Application.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.user._id,
+    });
     if (!application) {
       res.status(404);
       throw new Error('Application not found');
@@ -166,6 +173,7 @@ export const deleteApplication = async (req, res, next) => {
 export const getApplicationStats = async (req, res, next) => {
   try {
     const grouped = await Application.aggregate([
+      { $match: { userId: req.user._id } },
       {
         $group: {
           _id: '$status',

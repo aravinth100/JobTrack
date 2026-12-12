@@ -7,8 +7,12 @@ import {
   deleteApplication,
   getApplicationStats,
 } from '../controllers/applicationController.js';
+import { authenticate } from '../middleware/authMiddleware.js';
 
 const router = Router();
+
+// Apply auth middleware to all application routes
+router.use(authenticate);
 
 // Register /stats before /:id so "stats" is not treated as an :id parameter
 router.get('/stats', getApplicationStats);
