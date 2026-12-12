@@ -1,6 +1,15 @@
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
-import { Briefcase, LayoutDashboard, ListChecks, PlusCircle, Menu, X } from 'lucide-react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import {
+  Briefcase,
+  LayoutDashboard,
+  ListChecks,
+  PlusCircle,
+  Menu,
+  X,
+  LogOut,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -10,8 +19,16 @@ const NAV_ITEMS = [
 
 function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   const closeSidebar = () => setSidebarOpen(false);
+
+  const handleLogout = async () => {
+    closeSidebar();
+    await logout();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <div className="app-shell">
@@ -64,6 +81,21 @@ function Layout() {
 
         <div className="sidebar-footer">
           <p>Stay organized across every stage of your job search.</p>
+          {user && (
+            <div className="user-menu">
+              <span className="user-email" title={user.email}>
+                {user.email}
+              </span>
+              <button
+                type="button"
+                className="btn btn-secondary logout-btn"
+                onClick={handleLogout}
+              >
+                <LogOut size={16} />
+                <span>Log out</span>
+              </button>
+            </div>
+          )}
         </div>
       </aside>
 

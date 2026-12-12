@@ -46,3 +46,5 @@ userSchema.statics.signToken = function (userId) {
 };
 
 export const User = mongoose.model('User', userSchema);
+
+export default User;

@@ -7,7 +7,65 @@ const api = axios.create({
   },
 });
 
+const TOKEN_KEY = 'jobtrack_token';
+
+export function getStoredToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function storeToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // storage unavailable
+  }
+}
+
+api.interceptors.request.use((config) => {
+  const token = getStoredToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      storeToken(null);
+    }
+    return Promise.reject(error);
+  }
+);
+
 export const checkHealth = () => api.get('/health');
+
+// --- Auth ---
+export const registerUser = async ({ email, password }) => {
+  const { data } = await api.post('/auth/register', { email, password });
+  return data;
+};
+
+export const loginUser = async ({ email, password }) => {
+  const { data } = await api.post('/auth/login', { email, password });
+  return data;
+};
+
+export const getMe = async () => {
+  const { data } = await api.get('/auth/me');
+  return data;
+};
+
+export const logoutUser = async () => {
+  const { data } = await api.post('/auth/logout');
+  return data;
+};
 
 export const getApplicationStats = async () => {
   const { data } = await api.get('/applications/stats');
